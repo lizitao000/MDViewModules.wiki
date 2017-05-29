@@ -7,15 +7,7 @@
    截止这篇wiki开始，所有的代码都已经开发完成，并已经在公司的很多项目中实践，完整的组件代码在对应的code选项中，读者可以自己去下载并debug，下面我来简单介绍一下这个组件的原理与使用。
 1、所有子模块统一操作：
 
-- (NSArray *)loadContentViews
-{
-    return @[@"MDDemoHeadModuleView",
-             @"MDDemoBottomModuleView",
-             @"MDDemoMiddleModuleView",
-             @"MDDemoHeadModuleView",
-             @"MDDemoMiddleModuleView",
-             ];
-}
+- (NSArray *)loadContentViews{}
 
 既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
 
@@ -36,31 +28,25 @@
 
 ## 三、刷新布局的优化
 当VC的model数据拿到时，所有的页面模块都会共享一份model，每个子模块从model中取自己需要的数据，计算自己的布局，如下：
+- (void)loadAllSubviewsData{}
+- (void)layoutAllSubviews{}
+我们在起始可以统一调用这两个方法，但是仅仅这样统一操作是不够的。如果某个模块中有异步数据（图片或者子接口请求等），需要再次刷新这个模块布局，也就是我们可以像tableview的reloadData一样，再次执行layoutAllSubviews方法，把整个页面的所有模块再次刷新一遍，此时模块复杂度为O(n)。事实上，每个模块的布局变化，并不总是需要刷新整个布局，页面的各个模块（Module 0、Module 1、Module 2、Module 3），固定的宽度、固定的x坐标、top依赖上个模块的bottom，当其中一个模块（Module 1）的布局发生变化时（高度height增加或减少，bottom改变）。我们只需要按需更新那些依赖module 1的模块（modile 1下面的modules）的布局即可，此时刷新模块布局的平均复杂度为O(n/2)。具体实现时候，我们首先要给每个模块一个唯一的标示index（0、1、2、3），通过protocol方法初始化时带进每个模块：
+- (void)configViewWithIndex:(NSUInteger)index;
+其次，还需要给每个模块构造一个可以监控模块height变化的信号RACSignal（RACSubject包含发送信号操作），我们只需要在模块里面构造height变化的信号，这个信号要发送到主VC类，通知VC类哪个模块（index）的高度发生了变化，从而“定向”按需刷新页面布局，模块绑定信号如下：
 
-- (void)loadAllSubviewsData
-{
-    [self.contentBgView.subviews enumerateObjectsUsingBlock:^(__kindof UGCPBaseModuleView * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
-        if ([obj conformsToProtocol:@protocol(UGCPBaseModuleDelegate)]) {
-            [obj configViewWithIndex:idx];
-            [obj loadViewWithData:self.model];
-        }
-    }];
-    [self bindAllSubViewsHeight];
-}
-- (void)layoutAllSubviews
-{
-    __block CGFloat layoutOffestY = 0.0;
-    @weakify(self);
-    [self.contentBgView.subviews enumerateObjectsUsingBlock:^(__kindof UIView * _Nonnull obj, NSUInteger idx, BOOL * _Nonnull stop) {
-        @strongify(self);
-        if ([obj conformsToProtocol:@protocol(UGCPBaseModuleDelegate)]) {
-            [obj layoutViewWithWidth:[self contentBgViewWidth]];
-            obj.top = layoutOffestY + [self spacingBetweenSubviews];
-            obj.left = [self leftSpacingOfSubviews];
-            layoutOffestY = floor(obj.bottom);
-        }
-    }];
-    self.contentBgView.frame = CGRectMake(0, 0, self.view.width, layoutOffestY);
-}
-我们在起始可以统一调用这两个方法，但是仅仅这样统一操作是不够的。如果某个模块中有异步数据（图片或者子接口请求等），需要再次刷新这个模块布局，也就是我们可以像tableview的reloadData一样，再次执行layoutAllSubviews方法，把整个页面的所有模块再次刷新一遍，此时模块复杂度为O(n)。事实上，每个模块的布局变化，并不总是需要刷新整个布局，如下：
-页面的各个模块，固定的宽度、固定的x坐标、top依赖上个模块的bottom：
+- (void)configViewWithIndex:(NSUInteger)index{}
+
+VC类负责merge这些信号，并处理：
+
+- (void)bindAllSubViewsHeight{}
+
+拿到height变化的模块index之后，我们就可以轻松根据index布局这个页面了：
+
+- (void)relayoutSubViewsWithIndex:(NSUInteger)index{}
+
+## 四、总结
+总结一下，此组件具有以下特点：
+1、统一化的模块化管理，继承基类，开发者无需投入太多时间在页面布局上，开发效率高；代码复用性高，代码比起传统开发较少；
+2、大量的子view的布局代码无需写在layoutSubviews与viewdidlayoutSubviews中，提升页面布局效率；
+3、按需“定向”刷新布局（平均复杂度O(n/2)）性能高于传统统一刷新效率平均复杂度（O(n)）；
+
