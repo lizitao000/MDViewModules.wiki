@@ -9,14 +9,9 @@
 
 `- (NSArray *)loadContentViews{}`
 
-既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一`些必须的公共操作，如下：
+既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
 
 `@protocol MDBaseViewDelegate <NSObject>`
-`@required`
-`- (void)configViewWithIndex:(NSUInteger)index;`
-`- (void)loadViewWithData:(id)model;`
-`- (void)layoutViewWithWidth:(CGFloat)viewWidth;`
-`@end`
 
 在这些公共操作中，有统一刷新布局（替代layoutsubviews）、有统一分发数据的操作，为了便于管理，还给每个模块统一标示了一个index。所以我们的模块基类MDBaseModuleView只需要实现这个protocol，并实现它的公共操作；为什么要统一封装这些操作？目的其实很简单，`是因为layoutsubviews或者viewdidlayoutsubviews的会有多次执行，大量的布局代码写到其中，是一种不明智的做法。
 当然，有了基类的另一个好处，就是我们可以将一些模块反复使用的、重复的代码封装到基类中去，精简代码。
@@ -28,8 +23,11 @@
 
 ## 三、刷新布局的优化
 当VC的model数据拿到时，所有的页面模块都会共享一份model，每个子模块从model中取自己需要的数据，计算自己的布局，如下：
+
 `- (void)loadAllSubviewsData{}`
+
 `- (void)layoutAllSubviews{}`
+
 我们在起始可以统一调用这两个方法，但是仅仅这样统一操作是不够的。如果某个模块中有异步数据（图片或者子接口请求等），需要再次刷新这个模块布局，也就是我们可以像tableview的reloadData一样，再次执行layoutAllSubviews方法，把整个页面的所有模块再次刷新一遍，此时模块复杂度为O(n)。事实上，每个模块的布局变化，并不总是需要刷新整个布局，页面的各个模块（Module 0、Module 1、Module 2、Module 3），固定的宽度、固定的x坐标、top依赖上个模块的bottom，当其中一个模块（Module 1）的布局发生变化时（高度height增加或减少，bottom改变）。我们只需要按需更新那些依赖module 1的模块（modile 1下面的modules）的布局即可，此时刷新模块布局的平均复杂度为O(n/2)。具体实现时候，我们首先要给每个模块一个唯一的标示index（0、1、2、3），通过protocol方法初始化时带进每个模块：
 
 `- (void)configViewWithIndex:(NSUInteger)index;`
