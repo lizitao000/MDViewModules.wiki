@@ -9,12 +9,11 @@
 `
 - (NSArray *)loadContentViews
 {
-    return @[@"UGCPhotoPaperHeadView",
-             @"UGCPhotoPaperUserInfoView",
-             @"UGCPhotoPaperShopInfoView",
-             @"UGCPhotoPaperCommentView",
-             @"UGCPhotoPaperPhotosView",
-             @"UGCPhotoPaperAddressView",
-             @"UGCPhotoPaperQRCodeView",
+    return @[@"MDDemoHeadModuleView",
+             @"MDDemoBottomModuleView",
+             @"MDDemoMiddleModuleView",
+             @"MDDemoHeadModuleView",
+             @"MDDemoMiddleModuleView",
              ];
-}`
+}
+`
