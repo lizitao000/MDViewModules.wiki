@@ -7,9 +7,9 @@
    截止这篇wiki开始，所有的代码都已经开发完成，并已经在公司的很多项目中实践，完整的组件代码在对应的code选项中，读者可以自己去下载并debug，下面我来简单介绍一下这个组件的原理与使用。
 1、所有子模块统一操作：
 
-- (NSArray *)loadContentViews{}
+`- (NSArray *)loadContentViews{}`
 
-既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
+既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一`些必须的公共操作，如下：
 
 @protocol MDBaseViewDelegate <NSObject>
 @required
