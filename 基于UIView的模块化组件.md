@@ -5,6 +5,7 @@
 
 ## 二、方案的设计与实现
    截止这篇wiki开始，所有的代码都已经开发完成，并已经在公司的很多项目中实践，完整的组件代码在对应的code选项中，读者可以自己去下载并debug，下面我来简单介绍一下这个组件的原理与使用。
+
 1、所有子模块统一操作：
 
 `- (NSArray *)loadContentViews{}`
@@ -50,3 +51,4 @@ VC类负责merge这些信号，并处理：
 2、大量的子view的布局代码无需写在layoutSubviews与viewdidlayoutSubviews中，提升页面布局效率；
 3、按需“定向”刷新布局（平均复杂度O(n/2)）性能高于传统统一刷新效率平均复杂度（O(n)）；
 
+详细的介绍看这里：http://blog.csdn.net/lizitao/article/details/72803196
