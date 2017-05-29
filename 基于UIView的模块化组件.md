@@ -11,12 +11,12 @@
 
 既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一`些必须的公共操作，如下：
 
-@protocol MDBaseViewDelegate <NSObject>
-@required
-- (void)configViewWithIndex:(NSUInteger)index;
-- (void)loadViewWithData:(id)model;
-- (void)layoutViewWithWidth:(CGFloat)viewWidth;
-@end
+`@protocol MDBaseViewDelegate <NSObject>`
+`@required`
+`- (void)configViewWithIndex:(NSUInteger)index;`
+`- (void)loadViewWithData:(id)model;`
+`- (void)layoutViewWithWidth:(CGFloat)viewWidth;`
+`@end`
 
 在这些公共操作中，有统一刷新布局（替代layoutsubviews）、有统一分发数据的操作，为了便于管理，还给每个模块统一标示了一个index。所以我们的模块基类MDBaseModuleView只需要实现这个protocol，并实现它的公共操作；为什么要统一封装这些操作？目的其实很简单，`是因为layoutsubviews或者viewdidlayoutsubviews的会有多次执行，大量的布局代码写到其中，是一种不明智的做法。
 当然，有了基类的另一个好处，就是我们可以将一些模块反复使用的、重复的代码封装到基类中去，精简代码。
@@ -24,25 +24,27 @@
 2、所有子模块共享一份model数据
 模块通过如下方法将model带入每个模块，每个模块取自己需要的数据。如果模块需要“留存”一些value给下次操作来用，建议单独创建并赋值给property变量。
 
-- (void)loadViewWithData:(id)model;
+`- (void)loadViewWithData:(id)model;`
 
 ## 三、刷新布局的优化
 当VC的model数据拿到时，所有的页面模块都会共享一份model，每个子模块从model中取自己需要的数据，计算自己的布局，如下：
-- (void)loadAllSubviewsData{}
-- (void)layoutAllSubviews{}
+`- (void)loadAllSubviewsData{}`
+`- (void)layoutAllSubviews{}`
 我们在起始可以统一调用这两个方法，但是仅仅这样统一操作是不够的。如果某个模块中有异步数据（图片或者子接口请求等），需要再次刷新这个模块布局，也就是我们可以像tableview的reloadData一样，再次执行layoutAllSubviews方法，把整个页面的所有模块再次刷新一遍，此时模块复杂度为O(n)。事实上，每个模块的布局变化，并不总是需要刷新整个布局，页面的各个模块（Module 0、Module 1、Module 2、Module 3），固定的宽度、固定的x坐标、top依赖上个模块的bottom，当其中一个模块（Module 1）的布局发生变化时（高度height增加或减少，bottom改变）。我们只需要按需更新那些依赖module 1的模块（modile 1下面的modules）的布局即可，此时刷新模块布局的平均复杂度为O(n/2)。具体实现时候，我们首先要给每个模块一个唯一的标示index（0、1、2、3），通过protocol方法初始化时带进每个模块：
-- (void)configViewWithIndex:(NSUInteger)index;
+
+`- (void)configViewWithIndex:(NSUInteger)index;`
+
 其次，还需要给每个模块构造一个可以监控模块height变化的信号RACSignal（RACSubject包含发送信号操作），我们只需要在模块里面构造height变化的信号，这个信号要发送到主VC类，通知VC类哪个模块（index）的高度发生了变化，从而“定向”按需刷新页面布局，模块绑定信号如下：
 
-- (void)configViewWithIndex:(NSUInteger)index{}
+`- (void)configViewWithIndex:(NSUInteger)index{}`
 
 VC类负责merge这些信号，并处理：
 
-- (void)bindAllSubViewsHeight{}
+`- (void)bindAllSubViewsHeight{}`
 
 拿到height变化的模块index之后，我们就可以轻松根据index布局这个页面了：
 
-- (void)relayoutSubViewsWithIndex:(NSUInteger)index{}
+`- (void)relayoutSubViewsWithIndex:(NSUInteger)index{}`
 
 ## 四、总结
 总结一下，此组件具有以下特点：
