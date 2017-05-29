@@ -6,7 +6,7 @@
 二、方案的设计与实现
    截止这篇wiki开始，所有的代码都已经开发完成，并已经在公司的很多项目中实践，完整的组件代码在对应的code选项中，读者可以自己去下载并debug，下面我来简单介绍一下这个组件的原理与使用。
 1、所有子模块统一操作：
-     `- (NSArray *)loadContentViews
+`- (NSArray *)loadContentViews
 {
     return @[@"MDDemoHeadModuleView",
              @"MDDemoBottomModuleView",
@@ -16,15 +16,15 @@
              ];
 }`
 既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
-```@protocol MDBaseViewDelegate <NSObject>
+`@protocol MDBaseViewDelegate <NSObject>
 @required
 - (void)configViewWithIndex:(NSUInteger)index;
 - (void)loadViewWithData:(id)model;
 - (void)layoutViewWithWidth:(CGFloat)viewWidth;
-@end
+@end`
 在这些公共操作中，有统一刷新布局（替代layoutsubviews）、有统一分发数据的操作，为了便于管理，还给每个模块统一标示了一个index。所以我们的模块基类MDBaseModuleView只需要实现这个protocol，并实现它的公共操作；为什么要统一封装这些操作？目的其实很简单，是因为layoutsubviews或者viewdidlayoutsubviews的会有多次执行，大量的布局代码写到其中，是一种不明智的做法。
 当然，有了基类的另一个好处，就是我们可以将一些模块反复使用的、重复的代码封装到基类中去，精简代码。
 
-2、所有modules共享一份model数据
-模块通过- (void)loadViewWithData:(id)model;方法将model带入每个模块，每个模块取自己需要的数据。如果模块需要“留存”一些value给下次操作来用，建议单独创建并赋值给property变量。
-``- (void)loadViewWithData:(id)model;
+2、所有子模块共享一份model数据
+模块通过如下方法将model带入每个模块，每个模块取自己需要的数据。如果模块需要“留存”一些value给下次操作来用，建议单独创建并赋值给property变量。
+`- (void)loadViewWithData:(id)model;`
