@@ -16,14 +16,13 @@
              ];
 }`
 既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
-@protocol MDBaseViewDelegate <NSObject>
-
-
-`@required
+````@protocol MDBaseViewDelegate <NSObject>
+@required
 - (void)configViewWithIndex:(NSUInteger)index;
 - (void)loadViewWithData:(id)model;
 - (void)layoutViewWithWidth:(CGFloat)viewWidth;
-@end`
+@end
+
 在这些公共操作中，有统一刷新布局（替代layoutsubviews）、有统一分发数据的操作，为了便于管理，还给每个模块统一标示了一个index。所以我们的模块基类MDBaseModuleView只需要实现这个protocol，并实现它的公共操作；为什么要统一封装这些操作？目的其实很简单，`是因为layoutsubviews或者viewdidlayoutsubviews的会有多次执行，大量的布局代码写到其中，是一种不明智的做法。
 当然，有了基类的另一个好处，就是我们可以将一些模块反复使用的、重复的代码封装到基类中去，精简代码。
 
