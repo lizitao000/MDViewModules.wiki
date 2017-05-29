@@ -14,7 +14,7 @@
              @"MDDemoHeadModuleView",
              @"MDDemoMiddleModuleView",
              ];
-}`
+}```
 既然要统一管理这些模块，就需要抽象出一层模块的基类，包含一些必须的公共操作，如下：
 ```@protocol MDBaseViewDelegate <NSObject>
 @required
