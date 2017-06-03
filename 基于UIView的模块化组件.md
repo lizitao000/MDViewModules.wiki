@@ -47,9 +47,13 @@ VC类负责merge这些信号，并处理：
 
 ## 四、支持Module后端动态可配
 最新的代码支持模块化后台动态可配，只需要实现如下三个方法即可：
+
 `- (BOOL)isSupportDynamicConfigration`
+
 `- (NSArray *)dynamicModules`
+
 `- (NSDictionary *)allDynamicModules`
+
 如果你的页面模块有需要将各个模块进行动态管理（添加、删除、调整顺序等），这个将是个很好的选择。你可以从后端接口中获取模块的Identify序列，这个功能会根据此序列生成各个模块类。当然，所有的模块与identify的字典需要提前在App中注册好。
 
 ## 五、总结
