@@ -46,9 +46,17 @@ VC类负责merge这些信号，并处理：
 `- (void)relayoutSubViewsWithIndex:(NSUInteger)index{}`
 
 ## 四、总结
+最新的代码支持模块化后台动态可配，只需要实现如下三个方法即可：
+`- (BOOL)isSupportDynamicConfigration`
+`- (NSArray *)dynamicModules`
+`- (NSDictionary *)allDynamicModules`
+如果你的页面模块有需要将各个模块进行动态管理（添加、删除、调整顺序等），这个将是个很好的选择。你可以从后端接口中获取模块的Identify序列，这个功能会根据此序列生成各个模块类。当然，所有的模块与identify的字典需要提前在App中注册好。
+
+## 五、总结
 总结一下，此组件具有以下特点：
 1、统一化的模块化管理，继承基类，开发者无需投入太多时间在页面布局上，开发效率高；代码复用性高，代码比起传统开发较少；
-2、大量的子view的布局代码无需写在layoutSubviews与viewdidlayoutSubviews中，提升页面布局效率；
-3、按需“定向”刷新布局（平均复杂度O(n/2)）性能高于传统统一刷新效率平均复杂度（O(n)）；
+2、支持模块化动态可配；
+3、大量的子view的布局代码无需写在layoutSubviews与viewdidlayoutSubviews中，提升页面布局效率；
+4、按需“定向”刷新布局（平均复杂度O(n/2)）性能高于传统统一刷新效率平均复杂度（O(n)）；
 
 详细的介绍看这里：http://blog.csdn.net/lizitao/article/details/72803196
