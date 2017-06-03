@@ -45,7 +45,7 @@ VC类负责merge这些信号，并处理：
 
 `- (void)relayoutSubViewsWithIndex:(NSUInteger)index{}`
 
-## 四、总结
+## 四、支持Module后端动态可配
 最新的代码支持模块化后台动态可配，只需要实现如下三个方法即可：
 `- (BOOL)isSupportDynamicConfigration`
 `- (NSArray *)dynamicModules`
